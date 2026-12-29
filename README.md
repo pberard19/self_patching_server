@@ -19,7 +19,7 @@ alongside the patching. They exist to make automatic patching safe, not to repla
 | Phase | What it adds | State |
 |---|---|---|
 | 1 | Server, tests, pinned toolchain, CI | Done |
-| 2 | Secret scanning before commit and in CI | Planned |
+| 2 | Secret scanning before commit and in CI | Done |
 | 3 | Merge gates for new and vulnerable packages | Planned |
 | 4 | Automatic patching and merging | Planned |
 | 5 | Repair of patches that fail their tests | Planned |
@@ -50,6 +50,15 @@ curl -X POST http://127.0.0.1:3000/quotes \
   -H 'content-type: application/json' \
   -d '{"text":"Hello","author":"Me"}'
 ```
+
+## Secrets
+
+This repo needs no credentials. `npm ci` also turns on a pre-commit hook that scans staged changes with
+[Betterleaks](https://github.com/betterleaks/betterleaks) and blocks the commit if it finds a secret
+or can't run. CI scans every commit again, because `git commit --no-verify` skips the hook.
+
+If a secret does get pushed, treat it as stolen, because this repo is public. **Revoke it first**, then
+clean up the history. Deleting it in a new commit isn't enough.
 
 ## The 3-day wait
 

@@ -1,6 +1,6 @@
 # Self-patching repo: spec
 
-Status: phase 1 built, 2026-12-29.
+Status: phases 1 and 2 built, 2026-12-29.
 
 ## 1. Goal
 
@@ -84,7 +84,7 @@ save-exact=true
 |---|---|---|
 | `.gitignore` | Keeps `.env` out of git | Only covers known file names |
 | Pre-commit hook | Pipes `git diff --cached` into Betterleaks | Skipped by `--no-verify` |
-| CI scan of the PR's commits | Required check | Runs after the push, so the secret is already public |
+| CI scan of every commit | Required check | Runs after the push, so the secret is already public |
 | GitHub push protection | Rejects the push | Only knows supported token formats |
 
 - The hook lives in `.githooks/`. A `prepare` script points git at it during `npm install`, so no hook package is needed.
