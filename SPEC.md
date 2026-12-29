@@ -1,6 +1,6 @@
 # Self-patching repo: spec
 
-Status: phases 1 and 2 built, 2026-12-29.
+Status: phases 1 to 3 built, 2026-12-29.
 
 ## 1. Goal
 
@@ -31,6 +31,7 @@ A second goal is learning to work well with Claude. Section 8 covers that.
 | Cost | Free tools only | Pat's requirement |
 | Wait before trusting a release | 3 days, **including security fixes** | Freshly hijacked packages are usually caught within days. Nothing here is exposed, so waiting costs little |
 | What "released" means | Merged to `main` | There is no deployment |
+| Who approves | Pat, for everything except `package.json` and `package-lock.json` (`CODEOWNERS`) | Keeps Pat in charge of code and workflows while npm patches flow |
 | Who merges | Patch and minor npm updates merge themselves. Majors go to the repair agent, then Pat | Majors may break behaviour on purpose |
 | Update bot | Dependabot | Built into GitHub, so no third-party app gets write access |
 | Language | Plain JavaScript (ES modules) | Fewer packages and no build step |
@@ -93,7 +94,7 @@ save-exact=true
 
 ### 5.2 Release-age gate
 
-`scripts/check-release-age.js` compares `package-lock.json` with `main`. It fails if any added or changed package, direct or transitive, was published less than 3 days ago. If it can't find a publish date, it fails.
+`scripts/check-release-age.js` compares `package-lock.json` with `main`. It fails if any added or changed package, direct or transitive, was published less than 3 days ago. If it can't find a publish date, it fails. It also fails if a lockfile entry's address or checksum differs from the npm registry's, which stops a tampered lockfile.
 
 We need our own check because nothing off the shelf covers this:
 
@@ -137,7 +138,7 @@ The script reads its number, and any `min-release-age-exclude` entries, from `.n
 | Updates to GitHub Actions, one grouped PR | They change the code that enforces every other rule |
 | A vulnerability with no fix that the agent can't work around | Someone has to accept the risk or drop the package |
 
-**Branch rules on `main`:** changes need a PR, all checks above are required, and force pushes are blocked. Zero approvals are required, because Pat works alone and GitHub doesn't let authors approve their own PRs.
+**Branch rules on `main`:** changes need a PR, all checks above are required, force pushes are blocked, and code owners must approve. The general approval count is zero, so a PR that only touches the two npm files needs no approval. GitHub doesn't let authors approve their own PRs, and Claude opens PRs under Pat's account, so Pat merges those with a bypass that is limited to pull requests.
 
 **Known limits**
 

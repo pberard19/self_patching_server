@@ -45,3 +45,44 @@ jobs:
         run: |
           git log -p -m --text --no-color --no-ext-diff --no-textconv |
             betterleaks stdin --git-diff --redact --no-banner
+
+  # Compares the lockfile with the base branch, so it only makes sense on a pull request.
+  release-age:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        with:
+          version: 2026.12.18
+          install_args: node
+      - run: node scripts/check-release-age.js "origin/$BASE"
+        env:
+          BASE: ${{ github.base_ref }}
+
+  # `npm audit` is left out on purpose: a new advisory with no fix would block every
+  # other patch. This only rejects vulnerabilities that the pull request itself adds.
+  new-vulnerabilities:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+
+  signatures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        with:
+          version: 2026.12.18
+          install_args: node npm:npm
+      - run: npm ci
+      - run: npm audit signatures
