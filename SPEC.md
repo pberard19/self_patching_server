@@ -1,6 +1,6 @@
 # Self-patching repo: spec
 
-Status: phases 1 to 4 built, with the drill in section 9 still to run, 2026-12-29.
+Status: phases 1 to 4 built and proven by the drill in section 9, 2026-12-29.
 
 ## 1. Goal
 
@@ -188,7 +188,12 @@ Each phase is one pull request, except where noted.
 
 **Repair agent cost.** Running Claude inside GitHub Actions needs an API key, which costs money and is a real credential. The plan is a scheduled task in Pat's Claude project instead, which uses the existing subscription. The rest of the pipeline must work without it.
 
-**To confirm in phase 4:** that Dependabot handles npm 12 and the `devEngines` rule that rejects older npm, and how it behaves when `.npmrc` sets `min-release-age`. A [reported bug](https://github.com/dependabot/dependabot-core/issues/15112) made it fail to open security PRs for young fixes. The issue is closed, but we haven't confirmed the fix. If it still fails, fixes will arrive late instead of unsafely.
+**Result, 2026-12-29:** passed. Pat merged fastify 5.12.4 in [#6](https://github.com/pberard19/self_patching_server/pull/6). Dependabot opened [#7](https://github.com/pberard19/self_patching_server/pull/7) 80 seconds later, all checks ran, and it merged itself 28 seconds after that.
+
+The drill also showed that:
+
+- Dependabot ignores `min-release-age` for security updates, so the release-age check is the only thing holding back a young fix.
+- Dependabot runs npm on Node 24. `devEngines.runtime` therefore warns instead of failing, because a failure broke Dependabot's own vulnerability audit.
 
 ## 10. Setup only Pat can do
 

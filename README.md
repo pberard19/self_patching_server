@@ -21,7 +21,7 @@ alongside the patching. They exist to make automatic patching safe, not to repla
 | 1 | Server, tests, pinned toolchain, CI | Done |
 | 2 | Secret scanning before commit and in CI | Done |
 | 3 | Merge gates for new and vulnerable packages | Done |
-| 4 | Automatic patching and merging | Built, not proven end to end yet |
+| 4 | Automatic patching and merging | Done |
 | 5 | Repair of patches that fail their tests | Planned |
 | 6 | Feature PRs that exercise the automation | Planned |
 | 7 | Local Docker image | Later |
