@@ -26,3 +26,22 @@ jobs:
           version: 2026.12.18
       - run: npm ci
       - run: npm test
+
+  secrets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        with:
+          version: 2026.12.18
+          install_args: betterleaks
+      # Scan every commit, so a secret that was added and later removed still fails.
+      - name: Scan all commits for secrets
+        shell: bash
+        run: |
+          git log -p -m --text --no-color --no-ext-diff --no-textconv |
+            betterleaks stdin --git-diff --redact --no-banner

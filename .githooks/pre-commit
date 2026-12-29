@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Block commits that contain secrets. CI repeats this scan, because
+# `git commit --no-verify` skips hooks.
+set -euo pipefail
+
+if command -v betterleaks >/dev/null; then
+  scan=(betterleaks)
+elif command -v mise >/dev/null; then
+  scan=(mise x -- betterleaks)
+else
+  echo 'Commit blocked: Betterleaks is not installed, so secrets cannot be checked.' >&2
+  echo 'Install mise (https://mise.jdx.dev), run `mise install`, then commit again.' >&2
+  exit 1
+fi
+
+# The flags override git settings that could hide content or change the format.
+if ! git diff --cached --text --no-color --no-ext-diff --no-textconv --src-prefix=a/ --dst-prefix=b/ |
+  "${scan[@]}" stdin --git-diff --redact --no-banner --log-level=warn; then
+  echo 'Commit blocked: a secret was found, or the scan could not finish (see above).' >&2
+  echo 'For a false positive, add the comment betterleaks:allow to that line.' >&2
+  exit 1
+fi

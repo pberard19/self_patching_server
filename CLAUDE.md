@@ -21,6 +21,8 @@ and phases.
 
 ## Gotchas
 
+- If the pre-commit hook blocks a commit, fix the cause. Don't skip it, and add `betterleaks:allow`
+  only after Pat agrees that it is a false positive.
 - `npm ci` ignores `min-release-age`; only commands that resolve versions, such as `npm install`, honour it.
 - If `npm install` fails with `ETARGET ... with a date before`, the version is under 3 days old.
   Pick an older one. Don't remove the setting.
