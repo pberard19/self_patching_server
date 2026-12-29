@@ -1,2 +1,64 @@
 # self_patching_server
-Demonstrate shift left principles with a dummy server
+
+Demonstrate shift left principles with a dummy server.
+
+Security upkeep competes with feature work for both people and coding agents. This repo is a
+proof of concept for shrinking that burden: known vulnerabilities should get patched, tested and
+merged without anyone stepping in, so attention can go to the interesting work.
+
+Two ideas carry it:
+
+1. **Patch automatically.** Every fix that passes the checks merges itself.
+2. **Test well enough to trust that.** Tests run the real server, so a bad update fails before it merges.
+
+Automatic updates can also deliver a hijacked package, so automated supply chain checks sit
+alongside the patching. They exist to make automatic patching safe, not to replace it.
+
+## Status
+
+| Phase | What it adds | State |
+|---|---|---|
+| 1 | Server, tests, pinned toolchain, CI | Done |
+| 2 | Secret scanning before commit and in CI | Planned |
+| 3 | Merge gates for new and vulnerable packages | Planned |
+| 4 | Automatic patching and merging | Planned |
+| 5 | Repair of patches that fail their tests | Planned |
+| 6 | Feature PRs that exercise the automation | Planned |
+| 7 | Local Docker image | Later |
+
+[SPEC.md](SPEC.md) has the full design.
+
+## Run it
+
+Install [mise](https://mise.jdx.dev/getting-started.html), which provides the exact Node and npm
+versions, then:
+
+```sh
+mise trust && mise install
+mise x -- npm ci
+mise x -- npm test
+mise x -- npm start
+```
+
+The server listens on <http://127.0.0.1:3000>. Set `PORT` to change the port. If you
+[activate mise](https://mise.jdx.dev/getting-started.html#activate-mise) in your shell, you can drop
+the `mise x --` prefix.
+
+```sh
+curl http://127.0.0.1:3000/quotes
+curl -X POST http://127.0.0.1:3000/quotes \
+  -H 'content-type: application/json' \
+  -d '{"text":"Hello","author":"Me"}'
+```
+
+## The 3-day wait
+
+`min-release-age=3` in [.npmrc](.npmrc) stops npm from choosing a version published in the last three
+days. This is a decision, not a law, and that number is the lever:
+
+- **Longer** lowers the chance of installing a hijacked release before someone notices it.
+- **Shorter** closes known vulnerabilities sooner.
+
+Three days suits a server that only runs locally. An internet-facing service might choose
+differently, especially for security fixes. The setting covers commands that choose versions, such as
+`npm install`. `npm ci` installs what the lockfile says, so phase 3 adds a check for that.

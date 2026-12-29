@@ -1,0 +1,4 @@
+# npm must come before node: Node bundles an older npm, and the first match wins.
+[tools]
+"npm:npm" = "12.2.3"
+node = "26.15.1"
