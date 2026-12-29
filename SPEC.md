@@ -191,8 +191,7 @@ Each phase is one pull request, except where noted.
 
 ## 10. Setup only Pat can do
 
-1. Install the [Claude GitHub App](https://github.com/apps/claude/installations/select_target) on the repo, so Claude can push branches.
-2. Before phase 3, turn on Dependabot alerts and security updates, push protection, auto-merge, and required SHA pinning. Exact steps will come with that PR.
+Before phase 3, turn on Dependabot alerts and security updates, push protection, auto-merge, and required SHA pinning. Exact steps will come with that PR.
 
 ## Sources
 
