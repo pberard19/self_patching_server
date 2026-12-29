@@ -24,6 +24,7 @@
     }
   },
   "dependencies": {
+    "@aws-sdk/checksums": "3.1003.1",
     "@fastify/helmet": "13.2.1",
     "fastify": "5.12.10"
   }
