@@ -1,6 +1,6 @@
 # Self-patching repo: spec
 
-Status: phases 1 to 3 built, 2026-12-29.
+Status: phases 1 to 4 built, with the drill in section 9 still to run, 2026-12-29.
 
 ## 1. Goal
 

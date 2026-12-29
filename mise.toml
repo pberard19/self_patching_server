@@ -3,3 +3,5 @@
 "npm:npm" = "12.2.3"
 node = "26.15.1"
 betterleaks = "2.0.3"
+syft = "1.58.0"
+grype = "0.124.0"
