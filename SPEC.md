@@ -49,13 +49,15 @@ A quotes API on Fastify, bound to `127.0.0.1`, with data held in memory.
 | `GET /quotes/:id` | One quote, or `404` |
 | `POST /quotes` | Add a quote. `400` if the body is invalid |
 
+Each client gets 100 requests a minute across all routes and unknown URLs, then `429`. `/health` is exempt.
+
 Runtime dependencies at the start: `fastify` and `@fastify/helmet` (security headers). Each later feature arrives in its own small pull request, usually with one new dependency:
 
-| Feature PR | Adds |
-|---|---|
-| Limit requests per client | `@fastify/rate-limit` |
-| Serve a small web page | `@fastify/static` |
-| Shared validation rules | `zod` |
+| Feature PR | Adds | State |
+|---|---|---|
+| Limit requests per client | `@fastify/rate-limit` | Done |
+| Serve a small web page | `@fastify/static` | Planned |
+| Shared validation rules | `zod` | Planned |
 
 ## 4. Toolchain
 
