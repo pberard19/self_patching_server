@@ -26,4 +26,5 @@ and phases.
 - `npm ci` ignores `min-release-age`; only commands that resolve versions, such as `npm install`, honour it.
 - If `npm install` fails with `ETARGET ... with a date before`, the version is under 3 days old.
   Pick an older one. Don't remove the setting.
+- A red `release-age` check on a fresh patch is expected. It passes once the package is old enough.
 - In `mise.toml`, npm must stay above node, or Node's bundled npm 11 is used.

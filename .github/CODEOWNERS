@@ -1,0 +1,6 @@
+# Pat approves every change, except to the two npm files below. Leaving those without
+# an owner is what lets routine dependency updates merge once the checks pass.
+# The last matching line wins.
+* @pberard19
+/package.json
+/package-lock.json

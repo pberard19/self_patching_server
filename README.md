@@ -20,7 +20,7 @@ alongside the patching. They exist to make automatic patching safe, not to repla
 |---|---|---|
 | 1 | Server, tests, pinned toolchain, CI | Done |
 | 2 | Secret scanning before commit and in CI | Done |
-| 3 | Merge gates for new and vulnerable packages | Planned |
+| 3 | Merge gates for new and vulnerable packages | Done |
 | 4 | Automatic patching and merging | Planned |
 | 5 | Repair of patches that fail their tests | Planned |
 | 6 | Feature PRs that exercise the automation | Planned |
@@ -70,4 +70,22 @@ days. This is a decision, not a law, and that number is the lever:
 
 Three days suits a server that only runs locally. An internet-facing service might choose
 differently, especially for security fixes. The setting covers commands that choose versions, such as
-`npm install`. `npm ci` installs what the lockfile says, so phase 3 adds a check for that.
+`npm install`. `npm ci` installs what the lockfile says, so CI runs
+[a script](scripts/check-release-age.js) that applies the same number to every package a pull request
+adds or changes.
+
+If a fix can't wait, add `min-release-age-exclude[]=package-name` to `.npmrc` in the same pull request.
+Pat has to approve that change.
+
+## What a pull request must pass
+
+| Check | Blocks |
+|---|---|
+| `test` | Anything that breaks the server |
+| `secrets` | A secret in any commit |
+| `release-age` | Packages under 3 days old, and lockfile entries that don't match the npm registry |
+| `new-vulnerabilities` | Adding a package version with a known vulnerability |
+| `signatures` | Packages with a missing or invalid registry signature |
+
+Pat also approves every change outside `package.json` and `package-lock.json`. That exception, set in
+[CODEOWNERS](.github/CODEOWNERS), is what lets routine updates merge without anyone stepping in.
