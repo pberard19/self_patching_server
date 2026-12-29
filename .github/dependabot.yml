@@ -1,0 +1,25 @@
+# Security fixes don't wait for this schedule, and Dependabot's cooldown ignores them.
+# The release-age check in CI is what holds every update back for 3 days.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: daily
+    cooldown:
+      default-days: 3 # Keep equal to min-release-age in .npmrc. A test checks this.
+    groups:
+      # One pull request for routine updates. Majors stay separate, so they can't hold these up.
+      routine:
+        applies-to: version-updates
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 3
+    groups:
+      actions:
+        patterns: ['*']

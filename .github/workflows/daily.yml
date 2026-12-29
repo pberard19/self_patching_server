@@ -1,0 +1,87 @@
+name: Daily
+
+on:
+  schedule:
+    - cron: '17 13 * * *' # 7:17 AM Central in winter
+  workflow_dispatch:
+  # Lets a change to this job prove itself before it merges. It only prints the report.
+  pull_request:
+    paths:
+      - .github/workflows/daily.yml
+      - scripts/daily-report.js
+      - mise.toml
+
+permissions: {}
+
+# Naming bash turns on pipefail, so a failure early in a pipe isn't missed.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # A patch under 3 days old fails its release-age check. Nothing else would run the check
+  # again, so the patch would wait forever.
+  retry-waiting-patches:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      checks: read
+      pull-requests: read
+    steps:
+      - name: Re-run failed release-age checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh pr list --state open --limit 100 --json headRefOid --jq '.[].headRefOid' |
+            while read -r sha; do
+              gh api "repos/$GH_REPO/commits/$sha/check-runs?check_name=release-age&filter=latest" \
+                --jq '.check_runs[] | select(.conclusion == "failure") | .id'
+            done |
+            while read -r job; do
+              echo "Re-running job $job"
+              gh api -X POST "repos/$GH_REPO/actions/jobs/$job/rerun"
+            done
+
+  # Merges made by automation don't start the CI workflow on main, so main is tested here.
+  check-main:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
+        with:
+          version: 2026.12.18
+      - run: npm ci
+      - run: npm test
+      - name: Scan for vulnerabilities and outdated tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/scan"
+          # npm audit exits with 1 when it finds something. The report handles that.
+          npm audit --json > "$RUNNER_TEMP/scan/audit.json" || true
+          syft scan dir:. --output "cyclonedx-json=$RUNNER_TEMP/scan/sbom.json"
+          grype "sbom:$RUNNER_TEMP/scan/sbom.json" --output json --file "$RUNNER_TEMP/scan/grype.json"
+          mise outdated --bump --json > "$RUNNER_TEMP/scan/outdated.json"
+          node scripts/daily-report.js "$RUNNER_TEMP/scan" | tee "$RUNNER_TEMP/report.md" "$GITHUB_STEP_SUMMARY"
+      # One issue, edited in place: it doesn't send a notification every day.
+      - name: Open, update or close the issue
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: Security upkeep that needs attention
+        run: |
+          report="$RUNNER_TEMP/report.md"
+          issue=$(gh issue list --state open --author 'app/github-actions' --json number,title \
+            --jq "map(select(.title == \"$TITLE\"))[0].number // empty")
+          if [ -s "$report" ] && [ -n "$issue" ]; then gh issue edit "$issue" --body-file "$report"
+          elif [ -s "$report" ]; then gh issue create --title "$TITLE" --body-file "$report"
+          elif [ -n "$issue" ]; then gh issue close "$issue" --comment 'Nothing left to fix.'
+          fi

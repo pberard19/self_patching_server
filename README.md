@@ -21,7 +21,7 @@ alongside the patching. They exist to make automatic patching safe, not to repla
 | 1 | Server, tests, pinned toolchain, CI | Done |
 | 2 | Secret scanning before commit and in CI | Done |
 | 3 | Merge gates for new and vulnerable packages | Done |
-| 4 | Automatic patching and merging | Planned |
+| 4 | Automatic patching and merging | Built, not proven end to end yet |
 | 5 | Repair of patches that fail their tests | Planned |
 | 6 | Feature PRs that exercise the automation | Planned |
 | 7 | Local Docker image | Later |
@@ -50,6 +50,22 @@ curl -X POST http://127.0.0.1:3000/quotes \
   -H 'content-type: application/json' \
   -d '{"text":"Hello","author":"Me"}'
 ```
+
+## How a patch lands
+
+1. Dependabot opens a pull request. Security fixes come as soon as an advisory does, and routine
+   updates come as one daily batch.
+2. The [checks](#what-a-pull-request-must-pass) run. A workflow turns on auto-merge for npm patches and
+   minors.
+3. If the new version is under 3 days old, `release-age` stays red. A daily job runs it again until it
+   passes.
+4. GitHub merges the pull request. Nobody has to do anything.
+
+Major versions and GitHub Actions updates wait for Pat. The daily job also tests `main`, scans it with
+`npm audit` and Grype, and keeps one issue listing whatever automation couldn't fix.
+
+GitHub turns off scheduled workflows in public repos after 60 days without activity. If that happens,
+turn the Daily workflow back on in the Actions tab.
 
 ## Secrets
 
