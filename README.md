@@ -23,7 +23,7 @@ alongside the patching. They exist to make automatic patching safe, not to repla
 | 3 | Merge gates for new and vulnerable packages | Done |
 | 4 | Automatic patching and merging | Done |
 | 5 | Repair of patches that fail their tests | Planned |
-| 6 | Feature PRs that exercise the automation | Planned |
+| 6 | Feature PRs that exercise the automation | In progress |
 | 7 | Local Docker image | Later |
 
 [SPEC.md](SPEC.md) has the full design.
@@ -50,6 +50,10 @@ curl -X POST http://127.0.0.1:3000/quotes \
   -H 'content-type: application/json' \
   -d '{"text":"Hello","author":"Me"}'
 ```
+
+Each client can make 100 requests a minute, then gets a `429` until the time in `Retry-After` has
+passed. `/health` has no limit. Clients are told apart by IP address and counts are kept in memory, so
+they reset when the server restarts.
 
 ## How a patch lands
 
